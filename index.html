@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 手机端适配核心配置 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>周杰伦 - 个人资料</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #f7f8fa;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 20px;
+            text-align: center;
+            border-left: 4px solid #3b82f6;
+            padding-left: 10px;
+            text-align: left;
+        }
+
+        .item {
+            font-size: 16px;
+            line-height: 1.8;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .tip {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .error {
+            color: #f56565;
+            text-align: center;
+            padding: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // 1. 获取URL中的 id 参数
+        function getUrlId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        // 2. 加载JSON数据并渲染页面
+        async function loadData() {
+            const app = document.getElementById('app');
+            const id = getUrlId();
+
+            // 无id参数提示
+            if (!id) {
+                app.innerHTML = `
+                    <div class="card">
+                        <div class="error">请在网址后添加 ?id=1、?id=2 或 ?id=3 查看内容</div>
+                        <div class="tip">1=专辑歌曲 | 2=生涯经过 | 3=得奖经历</div>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                // 读取json文件
+                const res = await fetch('products.json');
+                const data = await res.json();
+                // 根据id查找对应数据
+                const info = data.find(item => item.id == id);
+
+                if (!info) {
+                    app.innerHTML = `<div class="card"><div class="error">未找到对应内容，请输入正确id</div></div>`;
+                    return;
+                }
+
+                // 渲染展示内容
+                let html = `
+                    <div class="card">
+                        <div class="title">${info.title}</div>
+                `;
+
+                info.content.forEach(text => {
+                    html += `<div class="item">${text}</div>`;
+                });
+
+                html += `</div><div class="tip">Jay Chou · 永远的经典</div>`;
+                app.innerHTML = html;
+
+            } catch (err) {
+                app.innerHTML = `<div class="card"><div class="error">数据加载失败，请检查文件路径</div></div>`;
+                console.error(err);
+            }
+        }
+
+        // 执行加载
+        loadData();
+    </script>
+</body>
+</html>
